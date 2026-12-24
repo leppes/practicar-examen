@@ -48,7 +48,7 @@ svg { display: block; }
 #app { width: min(1080px, 100% - 40px); margin: 0 auto; padding: 28px 0 72px; min-height: 70vh; }
 .vista { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
 .vista > * { animation: sube .5s var(--suave) backwards; }
-.vista > :nth-child(2) { animation-delay: .06s; } .vista > :nth-child(3) { animation-delay: .12s; } .vista > :nth-child(n+4) { animation-delay: .18s; }
+.vista > :nth-child(2) { animation-delay: .06s; } .vista > :nth-child(3) { animation-delay: .12s; } .vista > :nth-child(n+4) { animation: none; } /* lo demás se ve de inmediato, sin esperar a la animación */
 @keyframes sube { from { opacity: 0; transform: translateY(16px); } }
 .vista > section { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 .vista > p { max-width: 68ch; }
