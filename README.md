@@ -3,8 +3,9 @@
 Página para estudiar el examen teórico de la licencia Clase B en Chile.
 
 - **Resumen** en 16 temas, con la página del libro oficial en cada parte.
-- **335 preguntas** (254 escritas y 81 de señales), cada una vinculada a la línea del resumen que la responde.
+- **351 preguntas** (270 escritas y 81 de señales), cada una vinculada a la línea del resumen que la responde.
 - **Simulacro** con el formato del examen: 35 preguntas, 3 valen doble, 38 puntos, 33 para aprobar, 45 minutos.
+- **Las que falló en el examen**: las 6 que le salieron, reconstruidas de memoria, y otras parecidas. Son las que llevan `ex` en `js/preguntas.js`.
 - **Repaso** de lo que falles, con esa parte del resumen al lado para volver a leerla.
 
 ## Subirla a GitHub Pages
