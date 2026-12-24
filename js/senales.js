@@ -159,6 +159,22 @@
       ${lado ? '' : '<circle cx="47" cy="22" r="1" fill="#222"/><circle cx="53" cy="22" r="1" fill="#222"/>'}`);
   }
 
+  // ---------- señales con el brazo (auto visto desde atrás) ----------
+  function brazo(pose) {
+    const piel = '#E3A982', manga = '#7A2BD6';
+    const [via, mx, my, giro] = { izquierda: ['M80 45H36', 28, 45, -90], derecha: ['M80 45H46V20', 46, 12, 0], abajo: ['M80 45 54 52 44 76', 41, 84, 200] }[pose];
+    return svg(`<ellipse cx="104" cy="98" rx="48" ry="4" fill="#000" opacity=".12"/>
+      <rect x="66" y="82" width="14" height="16" rx="4" fill="#3B1F33"/><rect x="128" y="82" width="14" height="16" rx="4" fill="#3B1F33"/>
+      <path d="M74 52 84 24Q86 20 90 20H118Q122 20 124 24L134 52Z" fill="#FF5FA2"/><path d="M82 48 89 28H119L126 48Z" fill="#5B3350"/>
+      <circle cx="96" cy="39" r="6" fill="#2B1624"/><path d="M87 48Q96 42 105 48Z" fill="${manga}"/>
+      <rect x="60" y="48" width="88" height="38" rx="9" fill="#FF5FA2"/><path d="M60 72H148V78Q148 86 139 86H69Q60 86 60 78Z" fill="#D81B72"/>
+      <rect x="65" y="55" width="15" height="9" rx="3" fill="#B3261E"/><rect x="128" y="55" width="15" height="9" rx="3" fill="#B3261E"/>
+      <rect x="90" y="60" width="28" height="10" rx="2" fill="#fff" stroke="#3B1F33" stroke-width="1"/>
+      <path d="${via}" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${via}" fill="none" stroke="${manga}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(${mx} ${my}) rotate(${giro})"><rect x="-5" y="-3" width="10" height="10" rx="3.500" fill="${piel}"/><path d="M-3.500-1V-8M0-1V-9.500M3.500-1V-8M5 4 8.500-1" stroke="${piel}" stroke-width="2.800" stroke-linecap="round"/></g>`, '0 0 160 106');
+  }
+
   // ---------- esquemas de vía (vista desde arriba) ----------
   const asf = '#4B3A47', rosa = '#FF5C9E', cel = '#4DA3FF';
   const auto = (x, y, rot, c, t = '') => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-8" y="-15" width="16" height="30" rx="5" fill="${c}"/><rect x="-6" y="-8" width="12" height="7" rx="2" fill="#fff" opacity=".85"/><rect x="-6" y="6" width="12" height="4.500" rx="1.500" fill="#fff" opacity=".55"/></g>${t ? txt(t, x, y + 3.500, 8.500, W, 900) : ''}`;
@@ -177,12 +193,13 @@
   };
 
   window.SENALES = S;
-  /** Dibujo por clave: "s:pare", "sem:roja", "car:frente", "dia:mixta". */
+  /** Dibujo por clave: "s:pare", "sem:roja", "car:frente", "bra:derecha", "dia:mixta". */
   window.dibujo = function (clave) {
     const [t, id] = clave.split(':');
     if (t === 's') return S[id] ? S[id].svg : '';
     if (t === 'sem') return semaforo(id);
     if (t === 'car') return carabinero(id);
+    if (t === 'bra') return brazo(id);
     if (t === 'dia') return D[id] ? D[id]() : '';
     return '';
   };

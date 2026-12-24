@@ -245,11 +245,14 @@
       'Secuencia: <b>espejo, señalización, maniobra</b>.',
       'Para virar, señaliza al menos <b>30 metros</b> antes. En carretera a 100 km/h, unos 300 a 400 metros.',
       'Señalizar no te da preferencia ni te libera de tener precaución.',
-      'Con el brazo izquierdo: horizontal es viraje a la izquierda, en ángulo hacia arriba es a la derecha y hacia abajo es detención.',
+      'Sin intermitente, avisa virajes y cambios de pista con el <b>brazo izquierdo</b>: horizontal es viraje a la izquierda, en ángulo hacia arriba es a la derecha y hacia abajo es detención.',
       'La bocina solo sirve para <b>prevenir un siniestro</b>. Nunca en túneles ni cerca de ciclistas o animales.',
       'Antes de cambiar de pista, mira los espejos y <b>por sobre el hombro</b>: existen puntos ciegos.',
       'No puedes cruzar dos pistas de una vez: pasas a la vecina, no directo a una tercera.'
-    ]),
+    ], {
+      figs: [['bra:izquierda', 'Hacia la izquierda', 'Brazo horizontal: viras o te cambias a la izquierda.'], ['bra:derecha', 'Hacia la derecha', 'Brazo en ángulo recto hacia arriba: viras o te cambias a la derecha.'], ['bra:abajo', 'Freno', 'Brazo hacia abajo: bajas la velocidad o te detienes.']],
+      truco: 'El brazo sale por la ventana izquierda. Si apunta a la izquierda, vas a la <b>izquierda</b>. Para la <b>derecha</b> no alcanza a apuntar, así que sube.'
+    }),
     b('man-adelantar', 'Adelantar', 103, [
       'Siempre por la <b>izquierda</b>.',
       '<b>Adelantar</b> es cruzar el eje de la calzada. <b>Sobrepasar</b> es pasar sin cruzarlo.',
@@ -366,6 +369,9 @@
       'En zona inundada: lento, en primera y a velocidad constante.'
     ]),
     b('cli-nieve', 'Nieve, hielo y viento', 123, [
+      'Con nieve <b>baja la adherencia</b>, el auto puede deslizarse y además <b>se ve menos</b>.',
+      'Conduce lento y suave, sin movimientos bruscos, con más distancia y sin adelantar.',
+      'Si está nevando, no uses luces altas: rebotan en los copos y te encandilan.',
       'Cadenas al menos en las <b>ruedas motrices</b> (las de tracción).',
       'Con hielo, la distancia de frenado puede aumentar hasta <b>10 veces</b>.',
       'Se congelan primero los puentes y las zonas con sombra.',
@@ -441,6 +447,9 @@
       'Descansa 20 a 30 minutos cada <b>2 horas</b> o <b>200 kilómetros</b>.',
       'Si tienes sueño: detente y duerme 20 a 30 minutos. Es lo único que sirve.',
       'Horas críticas: de <b>3 a 5</b> de la madrugada y de <b>14 a 16</b>.',
+      '<b>Primeros síntomas:</b> falta de interés, pereza mental y los primeros bostezos.',
+      '<b>Síntomas avanzados:</b> boca seca, frío, párpados que se cierran y velocidad irregular.',
+      'El <b>insomnio</b> da mucho sueño durante el día, aunque no hayas manejado de noche.',
       '<b>Microsueños:</b> te duermes unos segundos sin darte cuenta.',
       'Café y energéticas ayudan un rato y luego tienen efecto rebote.',
       'El cansancio aumenta el tiempo de reacción, las distracciones y la irritabilidad.',
@@ -491,6 +500,7 @@
       'Dirección pesada o auto que se va hacia un lado: revisa dirección y presión de los neumáticos.'
     ]),
     b('mec-frenos', 'Frenos', 16, [
+      'Si <b>al frenar</b> el auto se va hacia un lado, los frenos están <b>mal ajustados</b>. Llévalo al mecánico.',
       'El líquido de frenos no se consume: si baja, <b>hay una falla</b>.',
       'Pedal esponjoso o elástico: aire en el sistema.',
       '<b>ABS:</b> evita que las ruedas se bloqueen y te deja controlar la dirección.',
@@ -498,7 +508,7 @@
       '<b>Sin ABS</b>: pisa fuerte y, si se bloquean las ruedas, afloja un poco.',
       'El servofreno funciona solo con el motor en marcha.',
       'En bajadas largas usa marcha baja, para no calentar los frenos. Nunca bajes en neutro.'
-    ]),
+    ], { truco: 'Se va hacia un lado <b>al frenar</b>: son los frenos. Se va hacia un lado <b>solo al andar</b>: es la dirección o la presión de los neumáticos.' }),
     b('mec-sinfrenos', 'Si te quedas sin frenos', 146, [
       '1) Bombea el pedal. 2) Baja las marchas y frena con el motor. 3) Freno de mano <b>suave y progresivo</b>. 4) Busca una pista de emergencia.',
       'No apagues el motor: puedes perder la dirección asistida.'
@@ -506,6 +516,8 @@
     b('mec-neumaticos', 'Neumáticos', 18, [
       'Profundidad mínima del surco: <b>1,6 mm</b>. Aconsejable: 3 mm.',
       'La presión se mide <b>en frío</b>, al menos cada dos semanas.',
+      'Antes de un <b>viaje largo</b>, revisa siempre la presión.',
+      'Con carga muy pesada, sube <b>levemente</b> la presión.',
       'Desgaste al centro: exceso de aire. Desgaste en los bordes: falta de aire.',
       'Se cambian al menos cada <b>5 años</b>, aunque tengan poco uso.',
       'Revienta el <b>trasero</b>: gira el volante hacia donde se va la cola.',
