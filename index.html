@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruta Rosa: examen teórico Clase B</title>
+<meta name="description" content="Resumen práctico, preguntas y simulacro del examen teórico de licencia Clase B en Chile, con repaso de lo que vayas fallando.">
+<meta name="theme-color" content="#FFF3F8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='6' width='20' height='20' rx='4' transform='rotate(45 16 16)' fill='%23D81B72'/%3E%3Cpath d='M16 23s-7-4-7-8.500a3.700 3.700 0 0 1 7-1.700 3.700 3.700 0 0 1 7 1.700C23 19 16 23 16 23z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Overpass:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap">
+<link rel="stylesheet" href="css/estilos.css">
+<script>
+  (function () { var t; try { t = localStorage.getItem('ruta-rosa-tema'); } catch (e) {} document.documentElement.dataset.tema = t === 'noche' ? 'noche' : 'dia';
+    var m; try { m = localStorage.getItem('ruta-rosa-mov'); } catch (e) {} document.documentElement.dataset.mov = m || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'no' : 'si'); })();
+</script>
+</head>
+<body>
+<a class="saltar" href="#app">Ir al contenido</a>
+<div class="barra-sup">
+  <a class="marca-r" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="6" width="20" height="20" rx="4" transform="rotate(45 16 16)" fill="#D81B72"/><path d="M16 23s-7-4-7-8.500a3.700 3.700 0 0 1 7-1.700 3.700 3.700 0 0 1 7 1.700C23 19 16 23 16 23z" fill="#fff"/></svg><span>Ruta Rosa</span></a>
+  <nav id="nav" aria-label="Secciones"></nav>
+  <button type="button" id="tema" data-a="tema" aria-label="Usar modo noche"></button>
+</div>
+<main id="app"><noscript><p>Esta página necesita JavaScript para funcionar.</p></noscript></main>
+<footer class="pie">
+  <p>Página independiente: no es de CONASET ni de ninguna municipalidad. Las preguntas son propias, escritas a partir del <a id="libro" target="_blank" rel="noopener" href="https://mejoresconductores.conaset.cl/">Libro para la Conducción en Chile, Clase B</a> (CONASET, febrero de 2026).</p>
+  <button type="button" id="mov" data-a="mov"></button>
+</footer>
+<div id="aviso" role="status"></div>
+<script src="js/senales.js"></script>
+<script src="js/resumen.js"></script>
+<script src="js/preguntas.js"></script>
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
