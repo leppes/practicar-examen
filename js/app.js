@@ -80,7 +80,7 @@
   }
 
   // ───────── Repaso: lo que falló + la parte del resumen que lo responde ─────────
-  function repasoHTML(fallos) {
+  function repasoHTML(fallos, pre = 'm') {
     const caps = new Map();
     fallos.forEach(f => {
       const q = PREG[f.id];
@@ -88,19 +88,20 @@
       if (!caps.has(q.cap)) caps.set(q.cap, new Map());
       const bl = caps.get(q.cap);
       if (!bl.has(q.r)) bl.set(q.r, []);
-      bl.get(q.r).push({ q, sel: f.sel, real: f.real });
+      bl.get(q.r).push({ q, sel: f.sel, real: f.real, lista: f.lista });
     });
     const cuenta = m => [...m.values()].reduce((a, x) => a + x.length, 0);
+    const faltan = m => [...m.values()].flat().filter(x => !x.lista).length;
     const orden = [...caps].sort((a, b) => cuenta(b[1]) - cuenta(a[1]));
     let n = 0;
     return { orden: orden.map(([id, m]) => ({ id, n: cuenta(m) })), html: orden.map(([id, bloques]) => `
-      <section class="mejorar" id="m-${id}">
-        <header>${rombo(id, 'listo')}<div><h2>${CAP[id].t}</h2><p>${pl(cuenta(bloques), 'pregunta por mejorar', 'preguntas por mejorar')}${CAP[id].doble ? ' <span class="doble">En el examen vale 2 puntos</span>' : ''}</p></div></header>
+      <section class="mejorar" id="${pre}-${id}">
+        <header>${rombo(id, 'listo')}<div><h2>${CAP[id].t}</h2><p>${faltan(bloques) ? pl(faltan(bloques), 'pregunta por mejorar', 'preguntas por mejorar') : 'Ya dominas esta parte'}${CAP[id].doble ? ' <span class="doble">En el examen vale 2 puntos</span>' : ''}</p></div></header>
         ${[...bloques].map(([bid, fs]) => `<div class="grupo" data-grupo="${bid}">
-          <div class="fallos"><h3 class="mini">Lo que fallaste</h3><ol>${fs.map(({ q, sel, real }) => { n++; return `<li data-q="${q.id}" data-n="${n}"><span class="nro">${n}</span><div>
+          <div class="fallos"><h3 class="mini">Lo que fallaste</h3><ol>${fs.map(({ q, sel, real, lista }) => { n++; return `<li data-q="${q.id}" data-n="${n}"><span class="nro">${n}</span><div>
             ${q.img ? `<span class="lamina chica">${dibujo(q.img)}</span>` : ''}<p class="preg">${esc(q.p)}</p>
             ${q.oi ? `<span class="lamina chica">${dibujo(q.oi[0])}</span>` : ''}
-            <p class="tuya">${ico('mal')}<span>${sel ? `Marcaste: ${esc(sel)}` : real ? 'La fallaste en el examen' : 'Quedó sin responder'}</span></p>
+            <p class="${lista ? 'correcta' : 'tuya'}">${ico(lista ? 'bien' : 'mal')}<span>${lista ? 'Ya la acertaste dos veces seguidas' : sel ? `Marcaste: ${esc(sel)}` : real ? 'La fallaste en el examen' : 'Quedó sin responder'}</span></p>
             <p class="correcta">${ico('bien')}<span>${esc(q.o[0])}</span></p>
             <p class="porque">${esc(q.e)}</p></div></li>`; }).join('')}</ol></div>
           <div class="releer"><p class="mini">Vuelve a leer esto</p>${bloqueHTML(BLOQUES[bid], { solo: fs.map(f => f.q.sen).filter(Boolean) })}</div>
@@ -339,7 +340,7 @@
   // ───────── Repaso ─────────
   const fecha = t => new Date(t).toLocaleString('es-CL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const puntajeHTML = p => `<div class="meta-pista"><div class="pista"><span class="pista-min" style="--p:${EX.min / EX.max}"><i>${EX.min}</i></span><span class="pista-auto" style="--p:${p / EX.max}">${AUTO}</span></div></div>`;
-  const temasHTML = (rep, totales) => `<ul class="debiles">${rep.orden.map(o => { const t = totales(o.id); return `<li><a href="#m-${o.id}" data-a="ancla">${rombo(o.id, 'curso')}<span class="tema-t"><b>${CAP[o.id].t}</b><span>${t.txt}</span></span><span class="barra"><i style="width:${t.pct}%"></i></span></a></li>`; }).join('')}</ul>`;
+  const temasHTML = (rep, totales, pre = 'm') => `<ul class="debiles">${rep.orden.map(o => { const t = totales(o.id); return `<li><a href="#${pre}-${o.id}" data-a="ancla">${rombo(o.id, 'curso')}<span class="tema-t"><b>${CAP[o.id].t}</b><span>${t.txt}</span></span><span class="barra"><i style="width:${t.pct}%"></i></span></a></li>`; }).join('')}</ul>`;
 
   function vResultado(id) {
     const x = DB.e.examenes.find(y => y.id === +id);
@@ -353,12 +354,15 @@
   }
 
   function vRepaso() {
-    const p = pendientes(), rep = repasoHTML(p.map(q => ({ id: q.id, sel: resp(q.id)?.sel, real: fallada(q) }))), ex = DB.e.examenes.slice().reverse();
-    const tot = c => { const n = nivel(porCap[c]); return { txt: `${pl(p.filter(q => q.cap === c).length, 'pregunta', 'preguntas')} por repasar`, pct: n.vistas ? (n.vistas - n.pend) / n.vistas * 100 : 0 }; };
+    const p = pendientes(), ex = DB.e.examenes.slice().reverse(), dato = q => ({ id: q.id, sel: resp(q.id)?.sel, real: fallada(q), lista: !pendiente(q) });
+    const mias = delExamen.filter(fallada), otras = p.filter(q => !fallada(q)), repE = repasoHTML(mias.map(dato), 'e'), rep = repasoHTML(otras.map(dato));
+    const tot = l => c => { const n = nivel(porCap[c]), k = l.filter(q => q.cap === c && pendiente(q)).length; return { txt: k ? `${pl(k, 'pregunta', 'preguntas')} por repasar` : 'Ya dominas esta parte', pct: k ? (n.vistas ? (n.vistas - n.pend) / n.vistas * 100 : 0) : 100 }; };
     const guardado = { indexeddb: 'Tu avance se guarda solo, en la base de datos de este navegador.', local: 'Tu avance se guarda en este navegador.', memoria: 'Este navegador no deja guardar datos (puede ser una ventana privada). Exporta tu avance antes de cerrar.' }[DB.modo];
-    return `${letrero('Mi repaso', p.length ? `${pl(p.length, 'pregunta', 'preguntas')} por mejorar, junto a la parte del resumen que ${p.length === 1 ? 'la' : 'las'} responde.` : Object.keys(DB.e.respuestas).length ? 'No tienes preguntas pendientes. Sigue practicando para encontrar tus puntos débiles.' : 'Aquí aparecerá lo que falles, con la parte del resumen que tienes que volver a leer.')}
-      ${p.length ? `<h2>Lo que tienes que mejorar</h2>${temasHTML(rep, tot)}<div class="acciones-fila"><a class="btn" href="#/practicar/fallos">Practicar mis falladas</a><button type="button" class="btn suave" data-a="imprimir">Imprimir o guardar PDF</button></div>` : '<div class="acciones-fila"><a class="btn" href="#/practicar/rapida">Practicar 10 preguntas</a><a class="btn suave" href="#/simulacro">Hacer un simulacro</a></div>'}
-      ${rep.html}
+    return `${letrero('Mi repaso', p.length ? `${pl(p.length, 'pregunta', 'preguntas')} por mejorar, junto a la parte del resumen que ${p.length === 1 ? 'la' : 'las'} responde.` : 'No tienes preguntas pendientes. Abajo siguen las del examen, por si quieres volver a leerlas.')}
+      <h2>Las que fallaste en el examen</h2><p>Siempre quedan aquí, con su resumen al lado. Toca un tema para ir directo.</p>${temasHTML(repE, tot(mias), 'e')}
+      <div class="acciones-fila"><a class="btn" href="#/practicar/mi-examen">Practicar las del examen</a><button type="button" class="btn suave" data-a="imprimir">Imprimir o guardar PDF</button></div>
+      ${repE.html}
+      ${otras.length ? `<h2>Otras que has fallado</h2><p>Son de tus prácticas y simulacros. Salen de aquí cuando las aciertas dos veces seguidas.</p>${temasHTML(rep, tot(otras))}<div class="acciones-fila"><a class="btn" href="#/practicar/fallos">Practicar mis falladas</a></div>${rep.html}` : ''}
       <section class="no-print"><h2>Mis simulacros</h2>${ex.length ? `<ul class="historial">${ex.map(x => `<li><a href="#/repaso/${x.id}"><span>${fecha(x.id)}</span><span class="barra con-min"><i class="${x.aprobado ? 'ok' : ''}" style="width:${x.puntaje / EX.max * 100}%"></i></span><b>${x.puntaje} de ${EX.max}</b><em class="${x.aprobado ? 'ok' : 'no'}">${x.aprobado ? 'Aprobado' : 'No alcanza'}</em></a></li>`).join('')}</ul>` : '<p>Todavía no haces ninguno.</p>'}</section>
       <section class="no-print"><h2>Mis datos</h2><p>${guardado} Si cambias de teléfono o computador, exporta el archivo y ábrelo allá.</p>
       <div class="acciones-fila"><button type="button" class="btn suave" data-a="exportar">Exportar mi avance</button><label class="btn suave">Importar un avance<input type="file" id="importar" accept="application/json,.json"></label><button type="button" class="btn texto" data-a="borrar">Borrar todo</button></div></section>`;
