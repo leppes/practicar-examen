@@ -54,8 +54,8 @@
     const ids = b.senales ? (solo ? b.senales.filter(s => solo.includes(s)) : b.senales) : [];
     const faltan = b.senales ? b.senales.length - ids.length : 0;
     return `<div class="bloque-cab"><${nivelT}>${b.t}</${nivelT}>${linkLibro(b.pag)}</div>
-      ${b.figs ? `<div class="figs">${b.figs.map(f => `<figure class="fig"><span class="lamina">${dibujo(f[0])}</span><figcaption><b>${f[1]}</b><span>${f[2]}</span></figcaption></figure>`).join('')}</div>` : ''}
-      ${b.tabla ? `<div class="tabla"><table><thead><tr>${b.tabla[0].map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${b.tabla.slice(1).map(f => `<tr>${f.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+      ${b.figs ? `<div class="figs${b.figs.length % 2 ? ' impar' : ''}">${b.figs.map(f => `<figure class="fig"><span class="lamina">${dibujo(f[0])}</span><figcaption><b>${f[1]}</b><span>${f[2]}</span></figcaption></figure>`).join('')}</div>` : ''}
+      ${b.tabla ? `<div class="tabla${b.tabla[0].length > 2 && b.tabla.some(f => f.some(c => c.length > 24)) ? ' fichas' : ''}"><table><thead><tr>${b.tabla[0].map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${b.tabla.slice(1).map(f => `<tr>${f.map((c, k) => `<td data-t="${b.tabla[0][k]}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
       <ul class="puntos">${b.items.map(i => `<li>${i}</li>`).join('')}</ul>
       ${ids.length ? `<div class="senales">${ids.map(s => tarjetaSenal(SENALES[s])).join('')}</div>` : ''}
       ${faltan ? `<p class="mas"><a href="#/resumen/${b.id}">Ver ${faltan === 1 ? 'la otra señal' : `las otras ${faltan} señales`} de este grupo</a></p>` : ''}
@@ -157,7 +157,6 @@
         <div class="calle"><span class="calle-auto" style="--p:${n.bien / n.total}">${AUTO}</span><span class="bandera">${ico('meta')}</span></div>
       </section>
       <p class="avance"><b>${pct}% del camino.</b> Acertaste ${n.bien} de ${n.total} preguntas.</p>
-      ${quieto() && !DB.e.ajustes.movVisto ? '<p class="aviso-mov"><span>Tu equipo tiene las animaciones apagadas, así que la página se ve quieta.</span><button type="button" class="btn suave" data-a="mov">Ver con animaciones</button></p>' : ''}
       <section class="paso"><div><h2>${s[0]}</h2><p>${s[1]}</p></div><a class="btn" href="${s[2]}">${s[3]}</a></section>
       <section><h2>Cómo es el examen</h2>
         <ul class="discos"><li><b>35</b><span>preguntas al azar</span></li><li><b>38</b><span>puntos en total, porque 3 preguntas valen doble</span></li><li><b>33</b><span>puntos para aprobar</span></li><li><b>45</b><span>minutos</span></li></ul>
@@ -186,7 +185,7 @@
   function vResumen(sub) {
     const total = leidos().length;
     return `${letrero('El resumen', 'Lo que preguntan, sin relleno. Cada parte trae sus preguntas y la página del libro oficial.', `<p class="letrero-pie">${total} de ${RESUMEN.length} temas leídos</p>`)}
-      <div class="lector"><nav class="indice" aria-label="Temas del resumen"><details open><summary>Temas</summary><ol>${RESUMEN.map(c => `<li><a href="#/resumen/${c.id}" data-cap="${c.id}">${ico(c.id)}<span>${c.t}</span>${leidos().includes(c.id) ? ico('bien', 'ok') : ''}</a></li>`).join('')}</ol></details></nav>
+      <div class="lector"><nav class="indice" aria-label="Temas del resumen"><details open><summary>Temas<span class="indice-aqui"></span></summary><ol>${RESUMEN.map(c => `<li><a href="#/resumen/${c.id}" data-cap="${c.id}">${ico(c.id)}<span>${c.t}</span>${leidos().includes(c.id) ? ico('bien', 'ok') : ''}</a></li>`).join('')}</ol></details></nav>
       <div class="hojas"><label class="buscar"><span>Buscar en el resumen</span><input type="search" id="buscar" placeholder="grifo, casco, línea continua…" autocomplete="off"></label><p id="sin-res" class="nota" hidden>No aparece en el resumen. Prueba con otra palabra.</p>
       ${RESUMEN.map(c => { const l = leidos().includes(c.id); return `<section class="hoja" id="r-${c.id}"><header class="hoja-cab">${rombo(c.id, 'claro')}<div><h2 tabindex="-1">${c.t}</h2><p>${c.intro}</p></div>${c.doble ? '<span class="doble">Vale 2 puntos</span>' : ''}</header>
         ${c.bloques.map(b => { const qs = porBloque[b.id] || []; return `<div class="bloque" id="r-${b.id}" data-b="${b.id}">${bloqueHTML(b, { widgets: true })}
@@ -437,7 +436,7 @@
     if (matchMedia('(max-width: 899px)').matches) $('.indice details').open = false;
     $$('.widget').forEach(w => W[w.dataset.w](w));
     PREGUNTAS.filter(pendiente).forEach(q => lineaDe($(`#r-${q.r}`), q)?.classList.add('fallada'));
-    const ob = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) $$('.indice a').forEach(a => a.classList.toggle('aqui', 'r-' + a.dataset.cap === e.target.id)); }), { rootMargin: '-15% 0px -75% 0px' });
+    const ob = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) $$('.indice a').forEach(a => { const si = 'r-' + a.dataset.cap === e.target.id; a.classList.toggle('aqui', si); if (si) $('.indice-aqui').textContent = CAP[a.dataset.cap].t; }); }), { rootMargin: '-15% 0px -75% 0px' });
     $$('.hoja').forEach(h => ob.observe(h));
   }
   function irAlResumen(id, qid) {
@@ -473,12 +472,17 @@
     imprimir() { print(); },
     exportar() { const u = URL.createObjectURL(new Blob([DB.exportar()], { type: 'application/json' })), l = document.createElement('a'); l.href = u; l.download = 'ruta-rosa-avance.json'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); aviso('Avance exportado'); },
     async borrar() { if (await confirma('¿Borrar todo tu avance?', 'Se borran tus respuestas, simulacros y temas leídos de este navegador. No se puede deshacer.', 'Borrar todo')) { await DB.borrar(); ses = null; ruta(); aviso('Avance borrado'); } },
-    mov() { const m = quieto() ? 'si' : 'no'; document.documentElement.dataset.mov = m; try { localStorage.setItem('ruta-rosa-mov', m); } catch (_) {} DB.ajuste('movVisto', true); pintaMov(); if (vistaActual === '') ruta(); },
+    mov() { const m = quieto() ? 'si' : 'no'; document.documentElement.dataset.mov = m; try { localStorage.setItem('ruta-rosa-mov', m); } catch (_) {} pintaMov(); if (vistaActual === '') ruta(); },
     tema() { const o = document.documentElement.dataset.tema === 'noche' ? 'dia' : 'noche'; document.documentElement.dataset.tema = o; try { localStorage.setItem('ruta-rosa-tema', o); } catch (_) {} pintaTema(); }
   };
   function pintaMov() { $('#mov').textContent = quieto() ? 'Activar las animaciones' : 'Apagar las animaciones'; }
   function pintaTema() { const n = document.documentElement.dataset.tema === 'noche', b = $('#tema'); b.innerHTML = ico(n ? 'sol' : 'luna'); b.setAttribute('aria-label', n ? 'Usar modo día' : 'Usar modo noche'); $('meta[name=theme-color]').content = n ? '#24101D' : '#FFF3F8'; }
 
+  document.addEventListener('click', e => {
+    const t = e.target.closest('.indice a'), abierto = $('.indice details[open]');
+    if (t && t.getAttribute('href') === location.hash) irAlResumen(t.dataset.cap); // mismo tema: no hay cambio de ruta que avise
+    else if (abierto && !e.target.closest('.indice') && matchMedia('(max-width: 899px)').matches) abierto.open = false;
+  });
   document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (b.matches('a')) e.preventDefault(); A[b.dataset.a]?.(b); });
   document.addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || $('dialog[open]') || !/^[1-4]$/.test(e.key)) return; const o = $$('.pregunta .op')[e.key - 1]; if (o && !o.disabled) o.click(); });
   document.addEventListener('change', async e => {
